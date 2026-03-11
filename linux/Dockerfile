@@ -1,11 +1,10 @@
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
 ARG RUNNER_VERSION=2.321.0
 ARG DEBIAN_FRONTEND=noninteractive
 
 # System packages
 RUN apt-get update && apt-get install -y \
-    apt-transport-https \
     apt-utils \
     ca-certificates \
     curl \
@@ -15,12 +14,13 @@ RUN apt-get update && apt-get install -y \
     lsb-release \
     gpg \
     gnupg \
+    nodejs \
+    npm \
     wget \
     unzip \
     dos2unix \
-    npm \
     software-properties-common \
-    python3-pip \
+    pipx \
     && rm -rf /var/lib/apt/lists/*
 
 # GitHub CLI
@@ -37,7 +37,7 @@ RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash \
     && az bicep install
 
 # .NET SDK 8.0
-RUN curl -fsSL https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb -o packages-microsoft-prod.deb \
+RUN curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -o packages-microsoft-prod.deb \
     && dpkg -i packages-microsoft-prod.deb \
     && rm packages-microsoft-prod.deb \
     && apt-get update && apt-get install -y dotnet-sdk-8.0 \
