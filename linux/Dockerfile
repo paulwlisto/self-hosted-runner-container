@@ -32,8 +32,9 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
     && apt-get update && apt-get install -y gh \
     && rm -rf /var/lib/apt/lists/*
 
-# Azure CLI
-RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+# Azure CLI + Bicep
+RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash \
+    && az bicep install
 
 # .NET SDK 8.0
 RUN curl -fsSL https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb -o packages-microsoft-prod.deb \
@@ -59,6 +60,13 @@ RUN curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key \
       | tee /etc/apt/sources.list.d/kubernetes.list > /dev/null \
     && apt-get update && apt-get install -y kubectl \
     && rm -rf /var/lib/apt/lists/*
+
+# ORAS CLI
+RUN ORAS_VERSION=$(curl -fsSL https://api.github.com/repos/oras-project/oras/releases/latest | jq -r '.tag_name' | sed 's/^v//') \
+    && curl -fsSL https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz \
+         -o oras.tar.gz \
+    && tar xzf oras.tar.gz -C /usr/local/bin oras \
+    && rm oras.tar.gz
 
 # Runner user and GitHub Actions Runner
 RUN useradd -m runner
