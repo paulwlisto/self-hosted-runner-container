@@ -75,6 +75,22 @@ RUN ORAS_VERSION=$(curl -fsSL https://api.github.com/repos/oras-project/oras/rel
     && tar xzf oras.tar.gz -C /usr/local/bin oras \
     && rm oras.tar.gz
 
+# Terraform security tools — tfsec
+RUN TFSEC_VERSION=$(curl -fsSL https://api.github.com/repos/aquasecurity/tfsec/releases/latest | jq -r '.tag_name') \
+    && curl -fsSL https://github.com/aquasecurity/tfsec/releases/download/${TFSEC_VERSION}/tfsec-linux-amd64 \
+         -o /usr/local/bin/tfsec \
+    && chmod +x /usr/local/bin/tfsec
+
+# Terraform security tools — trivy
+RUN TRIVY_VERSION=$(curl -fsSL https://api.github.com/repos/aquasecurity/trivy/releases/latest | jq -r '.tag_name' | sed 's/^v//') \
+    && curl -fsSL https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz \
+         -o trivy.tar.gz \
+    && tar xzf trivy.tar.gz -C /usr/local/bin trivy \
+    && rm trivy.tar.gz
+
+# Terraform security tools — checkov
+RUN pipx install checkov
+
 # Runner user and GitHub Actions Runner
 RUN useradd -m runner
 WORKDIR /home/runner/actions-runner
